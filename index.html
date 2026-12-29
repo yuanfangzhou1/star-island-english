@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="星星岛冒险" />
+  <meta name="theme-color" content="#2d6a4f" />
+  <title>英语冒险岛 2：失落的精灵小镇</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-180.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="stylesheet" href="css/styles.css?v=11" />
+</head>
+<body data-build="11" data-version="1.0.0">
+  <div id="app">
+    <!-- Auto-Update Banner (appears on iPad automatically when a new version is pushed!) -->
+    <div id="update-banner" class="update-banner hidden">
+      <span id="update-banner-text">✨ 发现星星岛新版本！</span>
+      <button id="btn-apply-update" class="btn-primary" style="padding:6px 14px;font-size:13px">🚀 1秒立即更新</button>
+      <button id="btn-dismiss-update" class="btn-mini" style="padding:4px 9px">稍后</button>
+    </div>
+    <!-- Main 2D Game World Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Title / Splash Overlay -->
+    <div id="title-screen" class="overlay-screen">
+      <div class="title-card">
+        <div class="title-badge">人教版五年级上册 · 沉浸式英语冒险</div>
+        <h1 class="game-title">英语冒险岛 2</h1>
+        <p class="game-subtitle">失落的精灵小镇 · Star Island</p>
+        <div class="title-preview-icons">
+          <span>🐱</span><span>🍳</span><span>🌱</span><span>🌊</span><span>🐉</span>
+        </div>
+        <div class="title-actions">
+          <button id="btn-continue" class="btn-primary btn-lg hidden">🌟 继续冒险</button>
+          <button id="btn-new-game" class="btn-primary btn-lg">⛵ 开始新冒险</button>
+          <button id="btn-title-parent" class="btn-ghost">📊 家长入口</button>
+        </div>
+        <div class="title-tips">
+          Mac：WASD / 方向键 或 点击地图行走 · 空格/点击互动 &nbsp;|&nbsp; iPad：虚拟摇杆 + 触屏点击拖拽<br />
+          <span id="app-version-tag" class="version-tag">版本 v1.0.0 (Build 11) · 支持离线与自动更新</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Opening Cutscene Overlay -->
+    <div id="cutscene-screen" class="overlay-screen hidden">
+      <canvas id="cutscene-canvas"></canvas>
+      <div class="cutscene-caption-box">
+        <div id="cutscene-en" class="cutscene-en"></div>
+        <div id="cutscene-zh" class="cutscene-zh"></div>
+      </div>
+      <div class="cutscene-controls">
+        <button id="btn-cutscene-replay" class="btn-pill hidden">🔊 再听一遍</button>
+        <button id="btn-cutscene-next" class="btn-primary">继续 ▶</button>
+        <button id="btn-cutscene-skip" class="btn-ghost">跳过开场 ⏭</button>
+      </div>
+    </div>
+
+    <!-- Top Game HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hud-chip player-chip" id="hud-player-chip" title="查看角色与任务">
+            <span class="chip-avatar" id="hud-avatar">👦</span>
+            <div class="player-meta">
+              <div class="player-lvl">Lv.<span id="hud-level">1</span> <span id="hud-zone-name" class="zone-pill">🏖️ 阳光沙滩</span></div>
+              <div class="hearts-row" id="hud-hearts">❤️❤️❤️</div>
+            </div>
+          </div>
+          <button class="btn-primary hidden" id="btn-exit-scene" style="padding:7px 14px;font-size:13px">🚪 走出外面</button>
+          <div class="hud-chip quest-tracker" id="hud-quest-chip" title="点击立刻自动带路到下一步！">
+            <span class="quest-pin">⭐</span>
+            <span id="hud-quest-text">第1步：去【精灵大树】孵化第一只精灵！</span>
+            <span class="quest-go-pill">🧭 带我去</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-chip time-chip" id="hud-time-chip" title="点击可查看时间与天气">
+            <span id="hud-weather-icon">☀️</span>
+            <span id="hud-day-en">Monday</span>
+            <span id="hud-clock">08:00</span>
+            <span class="hud-day-num">Day <span id="hud-day-count">1</span></span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-chip coin-chip">
+            <span>🪙</span>
+            <span id="hud-coins">20</span>
+          </div>
+          <button class="hud-icon-btn" id="btn-bag" title="背包 (B)">🎒<span>背包</span></button>
+          <button class="hud-icon-btn" id="btn-spirits" title="精灵图鉴 (P)">🐾<span>精灵</span></button>
+          <button class="hud-icon-btn" id="btn-map" title="岛屿地图 (M)">🗺️<span>地图</span></button>
+          <button class="hud-icon-btn" id="btn-quests" title="任务与信件 (Q)">📜<span>任务</span></button>
+          <button class="hud-icon-btn" id="btn-wordbook" title="全册6单元85条词句本">📖<span>词句</span></button>
+          <button class="hud-icon-btn" id="btn-help" title="10秒玩法说明">❓<span>玩法</span></button>
+          <button class="hud-icon-btn" id="btn-sound" title="语音音色与声音设置">🔊<span>声音</span></button>
+          <button class="hud-icon-btn parent-entry-btn" id="btn-parent" title="家长报告与设置">📊<span>家长</span></button>
+        </div>
+      </div>
+
+      <!-- Zone Entry Banner -->
+      <div id="zone-banner" class="zone-banner hidden">
+        <div id="zone-banner-en" class="zb-en">Sunny Beach</div>
+        <div id="zone-banner-zh" class="zb-zh">阳光沙滩</div>
+      </div>
+
+      <!-- Floating Toast Notifications -->
+      <div id="toast-container"></div>
+
+      <!-- Bottom Controls: Virtual Joystick + Active Spirit + Action Buttons -->
+      <div class="hud-bottom">
+        <div class="joystick-zone" id="joystick-zone">
+          <div class="joystick-base" id="joystick-base">
+            <div class="joystick-knob" id="joystick-knob"></div>
+          </div>
+          <div class="joystick-hint">摇杆 / 点击行走</div>
+        </div>
+
+        <div class="active-spirit-pill hidden" id="hud-spirit-pill">
+          <div class="spirit-pill-icon" id="hud-spirit-icon">🐱</div>
+          <div class="spirit-pill-info">
+            <div class="spirit-pill-name" id="hud-spirit-name">星光猫 Lv.1</div>
+            <div class="spirit-pill-bar"><div class="spirit-pill-fill" id="hud-spirit-xp"></div></div>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="action-btn btn-b" id="btn-skill">
+            <span class="ab-key">Ⓑ</span>
+            <span class="ab-label" id="btn-skill-label">精灵技能</span>
+          </button>
+          <button class="action-btn btn-a" id="btn-interact">
+            <span class="ab-key">Ⓐ</span>
+            <span class="ab-label" id="btn-interact-label">互动</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dialogue Box (Bottom storybook panel with clickable English words) -->
+    <div id="dialogue-box" class="dialogue-box hidden">
+      <button class="dialogue-close-x" id="btn-dialogue-close" title="关闭对话 (Esc)">✕</button>
+      <div class="dialogue-portrait" id="dialogue-portrait">🐱</div>
+      <div class="dialogue-body">
+        <div class="dialogue-header">
+          <span class="dialogue-speaker" id="dialogue-speaker">星光小猫</span>
+          <div class="dialogue-audio-tools">
+            <button class="btn-mini" id="btn-dialogue-speak" title="朗读整句">🔊 朗读</button>
+            <button class="btn-mini" id="btn-dialogue-slow" title="慢速朗读">🐢 慢速</button>
+            <button class="btn-mini" id="btn-dialogue-zh-toggle" title="显示/隐藏中文">译 中文</button>
+          </div>
+        </div>
+        <div class="dialogue-en" id="dialogue-en"></div>
+        <div class="dialogue-zh" id="dialogue-zh"></div>
+        <div class="dialogue-choices" id="dialogue-choices"></div>
+      </div>
+      <button class="dialogue-next-btn" id="btn-dialogue-next">继续 ▶</button>
+    </div>
+
+    <!-- Reusable Modal Container (Mini-games, Shop, Bag, Spirits, Map, Parent Dashboard) -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div id="modal-panel" class="modal-panel">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="modal-icon" id="modal-icon">✨</span>
+            <h2 class="modal-title" id="modal-title">标题</h2>
+          </div>
+          <button class="modal-close" id="modal-close" title="关闭">✕</button>
+        </div>
+        <div class="modal-content" id="modal-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (cache-busted so updates apply immediately while supporting both file:// and http://) -->
+  <script src="js/curriculum.js?v=11"></script>
+  <script src="js/learning_engine.js?v=11"></script>
+  <script src="js/audio.js?v=11"></script>
+  <script src="js/state.js?v=11"></script>
+  <script src="js/map_data.js?v=11"></script>
+  <script src="js/scenes.js?v=11"></script>
+  <script src="js/renderer.js?v=11"></script>
+  <script src="js/minigames.js?v=11"></script>
+  <script src="js/ui.js?v=11"></script>
+  <script src="js/main.js?v=11"></script>
+</body>
+</html>
